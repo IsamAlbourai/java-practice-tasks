@@ -1,0 +1,802 @@
+
+
+Task 1  
+
+CLASS MOVIE
+
+  ATTRIBUTES  
+     title: TEXT  
+     price: NUMBER  
+     totalSeats: NUMBER  
+     PRIVATE bookedSeats: NUMBER  
+
+  CONSTRUCTOR(t:TEXT, p:NUMBER, seats:NUMBER)  
+     SET title TO t  
+     SET price TO p  
+     SET totalSeats TO seats  
+     SET bookedSeats TO 0  
+  END CONSTRUCTOR
+
+  METHODS
+
+     PUBLIC BOOK_TICKETS(amount:NUMBER)
+
+        SET availableSeats TO totalSeats - bookedSeats
+
+        IF amount GREATER THAN availableSeats THEN
+           DISPLAY "Not enough seats available"
+        ELSE
+           SET bookedSeats TO bookedSeats + amount
+           SET availableSeats TO totalSeats - bookedSeats
+           DISPLAY amount + " tickets booked"
+           DISPLAY "Seats remaining: " + availableSeats
+        END IF
+
+     END METHOD
+
+
+     PUBLIC SHOW_INFO()
+
+        SET availableSeats TO totalSeats - bookedSeats
+
+        DISPLAY "Movie: " + title
+        DISPLAY "Ticket Price: " + price
+        DISPLAY "Available Seats: " + availableSeats
+
+     END METHOD
+
+END CLASS
+
+START
+ BEGIN
+
+  CREATE OBJECT movie1 OF MOVIE("Avengers", 5, 10)
+  CREATE OBJECT movie2 OF MOVIE("SpiderMan", 6, 20)
+
+  DISPLAY "Movie 1 Information"
+  movie1.SHOW_INFO()
+
+  movie1.BOOK_TICKETS(4)
+  movie1.BOOK_TICKETS(7)
+  movie1.BOOK_TICKETS(3)
+
+  DISPLAY "Movie 2 Booking"
+
+  SET i TO 1
+  REPEAT WHILE i LESS THAN OR EQUAL TO 3
+     movie2.BOOK_TICKETS(2)
+     SET i TO i + 1
+  END REPEAT
+
+  DISPLAY "Movie 2 Information"
+  movie2.SHOW_INFO()
+
+ END
+STOP
+
+
+Task 2
+
+CLASS EMPLOYEE
+
+  ATTRIBUTES
+     name: TEXT
+     baseSalary: NUMBER
+     PRIVATE hoursWorked: NUMBER
+     PRIVATE deductions: NUMBER
+
+  CONSTRUCTOR(n:TEXT, salary:NUMBER)
+     SET name TO n
+     SET baseSalary TO salary
+     SET hoursWorked TO 0
+     SET deductions TO 0
+  END CONSTRUCTOR
+
+
+  METHODS
+
+     PUBLIC LOG_HOURS(h:NUMBER)
+
+        IF h LESS THAN 0 THEN
+           DISPLAY "Invalid hours entered"
+        ELSE
+           SET hoursWorked TO hoursWorked + h
+           DISPLAY "Hours added: " + h
+        END IF
+
+     END METHOD
+
+
+     PUBLIC ADD_DEDUCTION(d:NUMBER)
+
+        IF d LESS THAN 0 THEN
+           DISPLAY "Invalid deduction amount"
+        ELSE
+           SET deductions TO deductions + d
+           DISPLAY "Deduction added: " + d
+        END IF
+
+     END METHOD
+
+
+     PUBLIC CALCULATE_GROSS()
+
+        SET hourlyRate TO baseSalary / 40
+
+        IF hoursWorked GREATER THAN 40 THEN
+           SET overtimeHours TO hoursWorked - 40
+           SET overtimePay TO overtimeHours * hourlyRate * 1.5
+        ELSE
+           SET overtimeHours TO 0
+           SET overtimePay TO 0
+        END IF
+
+        SET grossPay TO baseSalary + overtimePay
+        RETURN grossPay
+
+     END METHOD
+
+
+     PUBLIC CALCULATE_NET()
+
+        SET grossPay TO CALCULATE_GROSS()
+        SET netPay TO grossPay - deductions
+        RETURN netPay
+
+     END METHOD
+
+
+     PUBLIC SHOW_PAY()
+
+        SET grossPay TO CALCULATE_GROSS()
+        SET netPay TO CALCULATE_NET()
+
+        DISPLAY "Employee: " + name
+        DISPLAY "Hours Worked: " + hoursWorked
+        DISPLAY "Total Deductions: " + deductions
+        DISPLAY "Gross Pay: " + grossPay
+        DISPLAY "Net Pay: " + netPay
+        DISPLAY "----------------------"
+
+     END METHOD
+
+END CLASS
+
+
+
+START
+ BEGIN
+
+  CREATE OBJECT emp1 OF EMPLOYEE("Ali", 800)
+  CREATE OBJECT emp2 OF EMPLOYEE("Sara", 900)
+  CREATE OBJECT emp3 OF EMPLOYEE("John", 1000)
+
+  emp1.LOG_HOURS(38)
+  emp1.ADD_DEDUCTION(50)
+
+  emp2.LOG_HOURS(45)
+  emp2.ADD_DEDUCTION(80)
+
+  emp3.LOG_HOURS(50)
+  emp3.ADD_DEDUCTION(120)
+
+  DISPLAY "Employee Payroll Information"
+
+  SET i TO 1
+  REPEAT WHILE i LESS THAN OR EQUAL TO 3
+
+     IF i EQUAL TO 1 THEN
+        emp1.SHOW_PAY()
+     ELSE IF i EQUAL TO 2 THEN
+        emp2.SHOW_PAY()
+     ELSE
+        emp3.SHOW_PAY()
+     END IF
+
+     SET i TO i + 1
+
+  END REPEAT
+
+ END
+STOP
+
+
+Task 3
+
+CLASS FOODITEM
+
+  ATTRIBUTES
+     name: TEXT
+     price: NUMBER
+     PRIVATE available: BOOLEAN
+
+  CONSTRUCTOR(n:TEXT, p:NUMBER)
+     SET name TO n
+     SET price TO p
+     SET available TO TRUE
+  END CONSTRUCTOR
+
+
+  METHODS
+
+     PUBLIC MARK_UNAVAILABLE()
+
+        SET available TO FALSE
+        DISPLAY name + " is now unavailable"
+
+     END METHOD
+
+
+     PUBLIC IS_AVAILABLE()
+
+        RETURN available
+
+     END METHOD
+
+
+     PUBLIC GET_NAME()
+
+        RETURN name
+
+     END METHOD
+
+
+     PUBLIC GET_PRICE()
+
+        RETURN price
+
+     END METHOD
+
+END CLASS
+
+
+
+CLASS ORDER
+
+  ATTRIBUTES
+     customerName: TEXT
+     PRIVATE itemNames: TEXT
+     PRIVATE totalCost: NUMBER
+
+  CONSTRUCTOR(c:TEXT)
+     SET customerName TO c
+     SET itemNames TO ""
+     SET totalCost TO 0
+  END CONSTRUCTOR
+
+
+  METHODS
+
+     PUBLIC ADD_ITEM(item:FOODITEM)
+
+        IF item.IS_AVAILABLE() EQUAL TO FALSE THEN
+           DISPLAY item.GET_NAME() + " is unavailable and was not added"
+        ELSE
+           SET itemNames TO itemNames + item.GET_NAME() + ", "
+           SET totalCost TO totalCost + item.GET_PRICE()
+           DISPLAY item.GET_NAME() + " added to order"
+        END IF
+
+     END METHOD
+
+
+     PUBLIC APPLY_COUPON(code:TEXT)
+
+        IF code EQUAL TO "DISCOUNT10" THEN
+           SET totalCost TO totalCost * 0.9
+           DISPLAY "10% discount applied"
+        ELSE
+           DISPLAY "Invalid coupon code"
+        END IF
+
+     END METHOD
+
+
+     PUBLIC SHOW_RECEIPT()
+
+        DISPLAY "Customer: " + customerName
+        DISPLAY "Items: " + itemNames
+        DISPLAY "Total Cost: " + totalCost
+        DISPLAY "----------------------"
+
+     END METHOD
+
+END CLASS
+
+
+
+START
+ BEGIN
+
+  CREATE OBJECT food1 OF FOODITEM("Burger", 5)
+  CREATE OBJECT food2 OF FOODITEM("Pizza", 8)
+  CREATE OBJECT food3 OF FOODITEM("Pasta", 7)
+  CREATE OBJECT food4 OF FOODITEM("Salad", 4)
+
+  food3.MARK_UNAVAILABLE()
+
+  CREATE OBJECT order1 OF ORDER("Ali")
+  CREATE OBJECT order2 OF ORDER("Sara")
+
+  DISPLAY "Order 1 Adding Items"
+  order1.ADD_ITEM(food1)
+  order1.ADD_ITEM(food3)
+  order1.ADD_ITEM(food2)
+  order1.APPLY_COUPON("DISCOUNT10")
+
+  DISPLAY "Order 2 Adding Items"
+
+  SET i TO 1
+  REPEAT WHILE i LESS THAN OR EQUAL TO 4
+
+     IF i EQUAL TO 1 THEN
+        order2.ADD_ITEM(food1)
+     ELSE IF i EQUAL TO 2 THEN
+        order2.ADD_ITEM(food2)
+     ELSE IF i EQUAL TO 3 THEN
+        order2.ADD_ITEM(food3)
+     ELSE
+        order2.ADD_ITEM(food4)
+     END IF
+
+     SET i TO i + 1
+
+  END REPEAT
+
+
+  DISPLAY "Receipt for Order 1"
+  order1.SHOW_RECEIPT()
+
+  DISPLAY "Receipt for Order 2"
+  order2.SHOW_RECEIPT()
+
+ END
+STOP
+
+
+
+Task 4
+
+CLASS STUDENT
+
+  ATTRIBUTES
+     name: TEXT
+     PRIVATE scores: TEXT
+     PRIVATE totalScore: NUMBER
+     PRIVATE scoreCount: NUMBER
+     PRIVATE absences: NUMBER
+
+  CONSTRUCTOR(n:TEXT)
+     SET name TO n
+     SET scores TO ""
+     SET totalScore TO 0
+     SET scoreCount TO 0
+     SET absences TO 0
+  END CONSTRUCTOR
+
+
+  METHODS
+
+     PUBLIC ADD_SCORE(subject:TEXT, mark:NUMBER)
+
+        IF mark LESS THAN 0 OR mark GREATER THAN 100 THEN
+           DISPLAY "Invalid score for " + subject
+        ELSE
+           SET scores TO scores + subject + ":" + mark + ", "
+           SET totalScore TO totalScore + mark
+           SET scoreCount TO scoreCount + 1
+           DISPLAY "Score added for " + subject
+        END IF
+
+     END METHOD
+
+
+     PUBLIC RECORD_ABSENCE()
+
+        SET absences TO absences + 1
+
+     END METHOD
+
+
+     PUBLIC GET_AVERAGE()
+
+        IF scoreCount EQUAL TO 0 THEN
+           DISPLAY "No scores available"
+           RETURN 0
+        ELSE
+           SET average TO totalScore / scoreCount
+           RETURN average
+        END IF
+
+     END METHOD
+
+
+     PUBLIC GET_LETTER_GRADE()
+
+        SET avg TO GET_AVERAGE()
+
+        IF avg GREATER THAN OR EQUAL TO 90 THEN
+           RETURN "A"
+        ELSE IF avg GREATER THAN OR EQUAL TO 75 THEN
+           RETURN "B"
+        ELSE IF avg GREATER THAN OR EQUAL TO 60 THEN
+           RETURN "C"
+        ELSE IF avg GREATER THAN OR EQUAL TO 50 THEN
+           RETURN "D"
+        ELSE
+           RETURN "F"
+        END IF
+
+     END METHOD
+
+
+     PUBLIC SHOW_REPORT()
+
+        SET avg TO GET_AVERAGE()
+        SET grade TO GET_LETTER_GRADE()
+
+        DISPLAY "Student: " + name
+        DISPLAY "Scores: " + scores
+        DISPLAY "Average: " + avg
+        DISPLAY "Letter Grade: " + grade
+        DISPLAY "Absences: " + absences
+
+        IF absences GREATER THAN 5 THEN
+           DISPLAY "Warning: Too many absences"
+        END IF
+
+        DISPLAY "----------------------"
+
+     END METHOD
+
+END CLASS
+
+
+
+START
+ BEGIN
+
+  CREATE OBJECT student1 OF STUDENT("Ali")
+  CREATE OBJECT student2 OF STUDENT("Sara")
+  CREATE OBJECT student3 OF STUDENT("John")
+
+  student1.ADD_SCORE("Math", 85)
+  student1.ADD_SCORE("Science", 92)
+  student1.ADD_SCORE("English", 105)
+
+  student2.ADD_SCORE("Math", 70)
+  student2.ADD_SCORE("Science", 65)
+  student2.ADD_SCORE("English", 60)
+
+  student3.ADD_SCORE("Math", 40)
+  student3.ADD_SCORE("Science", 55)
+  student3.ADD_SCORE("English", 50)
+
+  student1.RECORD_ABSENCE()
+  student1.RECORD_ABSENCE()
+
+  SET i TO 1
+  REPEAT WHILE i LESS THAN OR EQUAL TO 6
+     student2.RECORD_ABSENCE()
+     SET i TO i + 1
+  END REPEAT
+
+  student3.RECORD_ABSENCE()
+  student3.RECORD_ABSENCE()
+  student3.RECORD_ABSENCE()
+
+  DISPLAY "Student Report Cards"
+
+  SET j TO 1
+  REPEAT WHILE j LESS THAN OR EQUAL TO 3
+
+     IF j EQUAL TO 1 THEN
+        student1.SHOW_REPORT()
+     ELSE IF j EQUAL TO 2 THEN
+        student2.SHOW_REPORT()
+     ELSE
+        student3.SHOW_REPORT()
+     END IF
+
+     SET j TO j + 1
+
+  END REPEAT
+
+ END
+STOP
+
+
+
+Task 5
+
+CLASS MEMBER
+
+  ATTRIBUTES
+     name: TEXT
+     membershipType: TEXT
+     PRIVATE sessionsLeft: NUMBER
+     PRIVATE totalAttended: NUMBER
+
+
+  CONSTRUCTOR(n:TEXT, type:TEXT)
+
+     SET name TO n
+     SET membershipType TO type
+     SET totalAttended TO 0
+
+     IF membershipType EQUAL TO "Basic" THEN
+        SET sessionsLeft TO 10
+     ELSE IF membershipType EQUAL TO "Standard" THEN
+        SET sessionsLeft TO 20
+     ELSE
+        SET sessionsLeft TO -1
+     END IF
+
+  END CONSTRUCTOR
+
+
+  METHODS
+
+     PUBLIC ATTEND_SESSION()
+
+        IF sessionsLeft EQUAL TO 0 THEN
+           DISPLAY "No sessions left. Please renew membership"
+        ELSE
+
+           IF sessionsLeft GREATER THAN 0 THEN
+              SET sessionsLeft TO sessionsLeft - 1
+           END IF
+
+           SET totalAttended TO totalAttended + 1
+           DISPLAY name + " attended a session"
+
+        END IF
+
+     END METHOD
+
+
+     PUBLIC RENEW_MEMBERSHIP(newType:TEXT)
+
+        SET membershipType TO newType
+
+        IF newType EQUAL TO "Basic" THEN
+           SET sessionsLeft TO 10
+        ELSE IF newType EQUAL TO "Standard" THEN
+           SET sessionsLeft TO 20
+        ELSE
+           SET sessionsLeft TO -1
+        END IF
+
+        DISPLAY name + " renewed to " + membershipType + " membership"
+
+     END METHOD
+
+
+     PUBLIC SHOW_STATUS()
+
+        DISPLAY "Member: " + name
+        DISPLAY "Membership: " + membershipType
+        DISPLAY "Total Sessions Attended: " + totalAttended
+
+        IF sessionsLeft EQUAL TO -1 THEN
+           DISPLAY "Sessions Remaining: Unlimited"
+        ELSE
+           DISPLAY "Sessions Remaining: " + sessionsLeft
+        END IF
+
+        IF totalAttended GREATER THAN OR EQUAL TO 20 THEN
+           DISPLAY "Loyalty Reward: Congratulations!"
+        END IF
+
+        DISPLAY "----------------------"
+
+     END METHOD
+
+END CLASS
+
+
+
+START
+ BEGIN
+
+  CREATE OBJECT member1 OF MEMBER("Ali", "Basic")
+  CREATE OBJECT member2 OF MEMBER("Sara", "Standard")
+  CREATE OBJECT member3 OF MEMBER("John", "Premium")
+
+
+  DISPLAY "Member 1 Using All Sessions"
+
+  SET i TO 1
+  REPEAT WHILE i LESS THAN OR EQUAL TO 10
+     member1.ATTEND_SESSION()
+     SET i TO i + 1
+  END REPEAT
+
+  member1.ATTEND_SESSION()
+
+  member1.RENEW_MEMBERSHIP("Standard")
+
+  SET j TO 1
+  REPEAT WHILE j LESS THAN OR EQUAL TO 3
+     member1.ATTEND_SESSION()
+     SET j TO j + 1
+  END REPEAT
+
+
+  DISPLAY "Member 2 Attending Sessions"
+
+  SET k TO 1
+  REPEAT WHILE k LESS THAN OR EQUAL TO 15
+     member2.ATTEND_SESSION()
+     SET k TO k + 1
+  END REPEAT
+
+  member2.SHOW_STATUS()
+
+
+  DISPLAY "Member 3 Attending Sessions"
+
+  SET m TO 1
+  REPEAT WHILE m LESS THAN OR EQUAL TO 25
+     member3.ATTEND_SESSION()
+     SET m TO m + 1
+  END REPEAT
+
+  member3.SHOW_STATUS()
+
+
+  DISPLAY "Final Status of Member 1"
+  member1.SHOW_STATUS()
+
+ END
+STOP
+
+
+
+Task 6
+
+CLASS ROOM
+
+  ATTRIBUTES
+     roomNumber: NUMBER
+     roomType: TEXT
+     pricePerNight: NUMBER
+     PRIVATE isBooked: BOOLEAN
+     PRIVATE guestName: TEXT
+
+
+  CONSTRUCTOR(num:NUMBER, type:TEXT, price:NUMBER)
+
+     SET roomNumber TO num
+     SET roomType TO type
+     SET pricePerNight TO price
+     SET isBooked TO FALSE
+     SET guestName TO ""
+
+  END CONSTRUCTOR
+
+
+  METHODS
+
+     PUBLIC BOOK_ROOM(guest:TEXT, nights:NUMBER)
+
+        IF isBooked EQUAL TO TRUE THEN
+           DISPLAY "Room " + roomNumber + " is already booked"
+        ELSE
+           SET isBooked TO TRUE
+           SET guestName TO guest
+           SET totalCost TO nights * pricePerNight
+
+           DISPLAY "Room " + roomNumber + " booked for " + guest
+           DISPLAY "Nights: " + nights
+           DISPLAY "Total Cost: " + totalCost
+        END IF
+
+     END METHOD
+
+
+     PUBLIC CHECK_OUT()
+
+        IF isBooked EQUAL TO FALSE THEN
+           DISPLAY "Room " + roomNumber + " is already empty"
+        ELSE
+           DISPLAY guestName + " checked out from room " + roomNumber
+           SET isBooked TO FALSE
+           SET guestName TO ""
+        END IF
+
+     END METHOD
+
+
+     PUBLIC SHOW_STATUS()
+
+        DISPLAY "Room Number: " + roomNumber
+        DISPLAY "Type: " + roomType
+        DISPLAY "Price Per Night: " + pricePerNight
+
+        IF isBooked EQUAL TO TRUE THEN
+           DISPLAY "Status: Occupied by " + guestName
+        ELSE
+           DISPLAY "Status: Available"
+        END IF
+
+        DISPLAY "----------------------"
+
+     END METHOD
+
+END CLASS
+
+
+
+START
+ BEGIN
+
+  CREATE OBJECT room1 OF ROOM(101, "Single", 50)
+  CREATE OBJECT room2 OF ROOM(102, "Double", 80)
+  CREATE OBJECT room3 OF ROOM(103, "Suite", 150)
+  CREATE OBJECT room4 OF ROOM(104, "Single", 55)
+  CREATE OBJECT room5 OF ROOM(105, "Double", 90)
+
+
+  DISPLAY "Booking Rooms"
+
+  room1.BOOK_ROOM("Ali", 2)
+  room2.BOOK_ROOM("Sara", 3)
+  room3.BOOK_ROOM("John", 1)
+
+  room1.BOOK_ROOM("Ahmed", 2)
+
+
+  DISPLAY "Room Status"
+
+  SET i TO 1
+  REPEAT WHILE i LESS THAN OR EQUAL TO 5
+
+     IF i EQUAL TO 1 THEN
+        room1.SHOW_STATUS()
+     ELSE IF i EQUAL TO 2 THEN
+        room2.SHOW_STATUS()
+     ELSE IF i EQUAL TO 3 THEN
+        room3.SHOW_STATUS()
+     ELSE IF i EQUAL TO 4 THEN
+        room4.SHOW_STATUS()
+     ELSE
+        room5.SHOW_STATUS()
+     END IF
+
+     SET i TO i + 1
+
+  END REPEAT
+
+
+  DISPLAY "Checking Out"
+
+  room2.CHECK_OUT()
+
+  room2.BOOK_ROOM("Mona", 2)
+
+
+  DISPLAY "Final Room Status"
+
+  SET j TO 1
+  REPEAT WHILE j LESS THAN OR EQUAL TO 5
+
+     IF j EQUAL TO 1 THEN
+        room1.SHOW_STATUS()
+     ELSE IF j EQUAL TO 2 THEN
+        room2.SHOW_STATUS()
+     ELSE IF j EQUAL TO 3 THEN
+        room3.SHOW_STATUS()
+     ELSE IF j EQUAL TO 4 THEN
+        room4.SHOW_STATUS()
+     ELSE
+        room5.SHOW_STATUS()
+     END IF
+
+     SET j TO j + 1
+
+  END REPEAT
+
+ END
+STOP
+
